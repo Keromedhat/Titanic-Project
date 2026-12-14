@@ -53,5 +53,33 @@ To ensure the proper execution of the project, the following software and librar
 
 ---
 
+---
 
+## Model and Results
 
+The notebook in this repository is the exploratory half: cleaning, missing value handling, encoding and charts. The model lives in `titanic_model.py`, which runs end to end from the command line.
+
+What it does:
+
+- Drops `PassengerId`, `Name`, `Ticket` and `Cabin`, fills missing `Age` and `Fare` with the median and `Embarked` with the mode.
+- Encodes `Sex` as 0/1 and one-hot encodes `Embarked`. `Pclass` stays a single ordinal column, so the model does not receive the same information twice.
+- Splits 80/20 with `stratify=y` and `random_state=42`, and fits the `StandardScaler` on the training rows only, so the test split stays unseen.
+
+Results on the held-out 20% (178 passengers):
+
+| Model | Accuracy |
+|---|---|
+| Majority-class baseline | 61.45% |
+| Logistic regression | 80.45% |
+| Random forest (300 trees) | **82.12%** |
+
+Random forest confusion matrix on the test split: 98 true negatives, 12 false positives, 20 false negatives, 49 true positives. The baseline is included on purpose: 61% of passengers did not survive, so any model below that is not doing anything.
+
+## How to run
+
+```bash
+pip install pandas scikit-learn
+python titanic_model.py
+```
+
+`train.csv` is the standard Kaggle Titanic training set (891 rows). The notebook reads the same file, so it can be run top to bottom in the same folder.
